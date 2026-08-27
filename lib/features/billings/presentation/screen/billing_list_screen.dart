@@ -44,7 +44,7 @@ class _BillingListScreenState extends State<BillingListScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final proofUrl = billing.paymentProofUrl;
     final hasValidUrl = proofUrl != null && proofUrl.startsWith('http');
-    final isPdf = proofUrl != null && (proofUrl.toLowerCase().contains('.pdf') || !proofUrl.toLowerCase().contains('.jpg') && !proofUrl.toLowerCase().contains('.jpeg') && !proofUrl.toLowerCase().contains('.png'));
+    final isExplicitPdf = proofUrl != null && proofUrl.toLowerCase().contains('.pdf');
 
     showDialog(
       context: context,
@@ -52,7 +52,7 @@ class _BillingListScreenState extends State<BillingListScreen> {
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 520, maxHeight: 600),
+          constraints: const BoxConstraints(maxWidth: 520, maxHeight: 620),
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF131B2A) : Colors.white,
@@ -122,7 +122,7 @@ class _BillingListScreenState extends State<BillingListScreen> {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: hasValidUrl
-                      ? (isPdf
+                      ? (isExplicitPdf
                           ? Center(
                               child: Padding(
                                 padding: const EdgeInsets.all(24),
@@ -152,7 +152,7 @@ class _BillingListScreenState extends State<BillingListScreen> {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      'Click below to open and view the verified PDF document.',
+                                      'Tap below to open and view the verified PDF document.',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 12,
@@ -203,27 +203,59 @@ class _BillingListScreenState extends State<BillingListScreen> {
                                     );
                                   },
                                   errorBuilder: (context, error, stackTrace) {
+                                    // If not an image (e.g. PDF stream), show PDF receipt card
                                     return Center(
                                       child: Padding(
                                         padding: const EdgeInsets.all(20),
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Icon(
-                                              Icons.picture_as_pdf_rounded,
-                                              size: 44,
-                                              color: Color(0xFFEF4444),
-                                            ),
-                                            const SizedBox(height: 10),
-                                            const Text(
-                                              'Verified Document',
-                                              style: TextStyle(fontWeight: FontWeight.bold),
+                                            Container(
+                                              padding: const EdgeInsets.all(14),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: const Icon(
+                                                Icons.picture_as_pdf_rounded,
+                                                size: 44,
+                                                color: Color(0xFFEF4444),
+                                              ),
                                             ),
                                             const SizedBox(height: 12),
+                                            Text(
+                                              'Payment Proof Document',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                                color: isDark ? Colors.white : Colors.black87,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              'Tap below to open document viewer',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                              ),
+                                            ),
+                                            const SizedBox(height: 14),
                                             ElevatedButton.icon(
                                               onPressed: () => FileSaver.openInNewTab(proofUrl),
-                                              icon: const Icon(Icons.open_in_new_rounded, size: 15),
-                                              label: const Text('Open in Full Viewer'),
+                                              icon: const Icon(Icons.open_in_new_rounded, size: 16, color: Colors.white),
+                                              label: const Text(
+                                                'Open Document',
+                                                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                                              ),
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: const Color(0xFF2563EB),
+                                                foregroundColor: Colors.white,
+                                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                elevation: 0,
+                                              ),
                                             ),
                                           ],
                                         ),
